@@ -23,8 +23,6 @@ HTTP_OK_STATUS = [200, 202, 204]
 class _FormData(FormData):
     def _gen_form_data(self) -> multipart.MultipartWriter:
         """Encode a list of fields using the multipart/form-data MIME format"""
-        if self._is_processed:
-            return self._writer  # rewrite this part of FormData object to enable retry of request
         for dispparams, headers, value in self._fields:
             try:
                 if hdrs.CONTENT_TYPE in headers:
@@ -57,7 +55,7 @@ class _FormData(FormData):
 
             self._writer.append_payload(part)
 
-        self._is_processed = True
+        self._fields.clear()
         return self._writer
 
 
