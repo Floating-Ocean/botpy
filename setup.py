@@ -4,7 +4,7 @@ import os
 from setuptools import setup, find_packages
 
 setup(
-    name="qq-botpy",
+    name="botpy",
     version=os.getenv("VERSION_NAME"),
     author="veehou",
     author_email="veehou@tencent.com",
@@ -17,7 +17,7 @@ setup(
     # 执照
     license="Tencent",
     # 安装依赖
-    install_requires=["aiohttp>=3.7.4,<4", "PyYAML", "APScheduler"],
+    install_requires=["aiohttp>=3.13.3,<4", "PyYAML", "APScheduler"],
     # 分类
     classifiers=[
         # 发展时期,常见的如下
@@ -32,6 +32,6 @@ setup(
         # 许可证信息
         "License :: OSI Approved :: MIT License",
         # 目标 Python 版本
-        "Programming Language :: Python :: 3.7",
+        "Programming Language :: Python :: 3.10",
     ],
 )
