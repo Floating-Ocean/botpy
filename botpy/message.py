@@ -195,6 +195,7 @@ class BaseMessage:
         "message_reference",
         "mentions",
         "attachments",
+        "quoted_attachments",
         "msg_seq",
         "timestamp",
         "event_id",
@@ -207,9 +208,29 @@ class BaseMessage:
         self.message_reference = self._MessageRef(data.get("message_reference", {}))
         self.mentions = [self._User(items) for items in data.get("mentions", {})]
         self.attachments = [self._Attachments(items) for items in data.get("attachments", {})]
+        self.quoted_attachments = self._parse_quoted_attachments(data)
         self.msg_seq = data.get("msg_seq", None)  # 全局消息序号
         self.timestamp = data.get("timestamp", None)
         self.event_id = event_id
+        print(data)
+
+    @classmethod
+    def _parse_quoted_attachments(cls, data):
+        """引用消息时，被引用消息的附件在 msg_elements 中，引用索引在 message_scene.ext 中"""
+        ext = (data.get("message_scene") or {}).get("ext") or []
+        ref_msg_idx = next((item.partition("=")[2] for item in ext
+                            if isinstance(item, str) and item.startswith("ref_msg_idx=")), None)
+        elements = data.get("msg_elements") or []
+        if not ref_msg_idx or not elements:
+            return []
+
+        element = next((item for item in elements if item.get("msg_idx") == ref_msg_idx), None)
+        if element is None and len(elements) == 1:
+            element = elements[0]  # 索引格式不一致时的兜底
+        if element is None:
+            return []
+
+        return [cls._Attachments(items) for items in (element.get("attachments") or [])]
 
     def __repr__(self):
         return str({items: str(getattr(self, items)) for items in self.__slots__ if not items.startswith("_")})
@@ -259,7 +280,7 @@ class GroupMessage(BaseMessage):
 
     async def reply(self, **kwargs):
         return await self._api.post_group_message(group_openid=self.group_openid, msg_id=self.id, **kwargs)
-    
+
 class C2CMessage(BaseMessage):
     __slots__ = ("author",)
 
