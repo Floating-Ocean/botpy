@@ -212,7 +212,6 @@ class BaseMessage:
         self.msg_seq = data.get("msg_seq", None)  # 全局消息序号
         self.timestamp = data.get("timestamp", None)
         self.event_id = event_id
-        print(data)
 
     @classmethod
     def _parse_quoted_attachments(cls, data):
